@@ -5,13 +5,13 @@
   <!-- Send visitors on the default Firebase hosts to the canonical domain -->
   <script>if (/\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) location.replace("https://chessdiary.app" + location.pathname + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="What a centipawn is, why +1.00 does not mean you are a pawn up, how engine scores map to winning chances, and how to use that when you review your games.">
+  <meta name="description" content="What a centipawn is, what centipawn loss and average centipawn loss (ACPL) measure, how engine scores map to winning chances, and how to use them when you review your games.">
   <title>Centipawns and Win Probability: What an Engine Score Really Means — ChessDiary</title>
   <link rel="canonical" href="https://chessdiary.app/guides/centipawns-and-win-probability/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ChessDiary">
   <meta property="og:title" content="Centipawns and Win Probability: What an Engine Score Really Means — ChessDiary">
-  <meta property="og:description" content="What a centipawn is, why +1.00 does not mean you are a pawn up, how engine scores map to winning chances, and how to use that when you review your games.">
+  <meta property="og:description" content="What a centipawn is, what centipawn loss and average centipawn loss (ACPL) measure, how engine scores map to winning chances, and how to use them when you review your games.">
   <meta property="og:url" content="https://chessdiary.app/guides/centipawns-and-win-probability/">
   <meta property="og:image" content="https://chessdiary.app/icons/Icon-512.png">
   <meta name="twitter:card" content="summary">
@@ -32,7 +32,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1687484988403199"
        crossorigin="anonymous"></script>
 
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Centipawns and Win Probability: What an Engine Score Really Means", "description": "What a centipawn is, why +1.00 does not mean you are a pawn up, how engine scores map to winning chances, and how to use that when you review your games.", "author": {"@type": "Person", "name": "Venugopal Ramamoorthy", "url": "https://chessdiary.app/about/"}, "publisher": {"@type": "Organization", "name": "ChessDiary", "url": "https://chessdiary.app/"}, "datePublished": "2026-10-11", "dateModified": "2026-10-11", "mainEntityOfPage": "https://chessdiary.app/guides/centipawns-and-win-probability/"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Centipawns and Win Probability: What an Engine Score Really Means", "description": "What a centipawn is, what centipawn loss and average centipawn loss (ACPL) measure, how engine scores map to winning chances, and how to use them when you review your games.", "author": {"@type": "Person", "name": "Venugopal Ramamoorthy", "url": "https://chessdiary.app/about/"}, "publisher": {"@type": "Organization", "name": "ChessDiary", "url": "https://chessdiary.app/"}, "datePublished": "2026-10-11", "dateModified": "2026-11-25", "mainEntityOfPage": "https://chessdiary.app/guides/centipawns-and-win-probability/"}</script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -187,9 +187,20 @@
     </table></div>
     <p>These are model values, not laws. Different sites and engines use different curves, and the real relationship depends on the rating and playing style of the people involved. Treat them as a shape to understand, not a number to quote.</p>
 
+    <h2>CENTIPAWN LOSS AND AVERAGE CENTIPAWN LOSS</h2>
+    <p><strong>Centipawn loss</strong> measures a single move. The engine compares the evaluation it expected after its own best move with the evaluation after the move you actually played, from your side of the board. If the best move kept you at +0.60 and your move left you at +0.10, that move lost 50 centipawns. Playing the engine's choice loses nothing; a move can never "gain" centipawns over the best one, so the number is always zero or more.</p>
+    <p><strong>Average centipawn loss</strong> (often shortened to ACPL) adds up the loss on every move you played in a game and divides by the number of moves. Lichess shows it after a computer analysis, and it is a popular one-number summary of how accurately a game was played: the lower, the better.</p>
+    <p>As a very rough guide, top grandmasters in classical games often average under 20, strong club players perhaps 30 to 50, and newer players 80 or more. Treat those as ballpark figures rather than standards, because ACPL moves around for reasons that have nothing to do with your skill:</p>
+    <ul>
+      <li><strong>Engine and depth.</strong> Different engines, and the same engine searching to different depths, produce different numbers for the same game. Only compare ACPL figures from the same source.</li>
+      <li><strong>Short or one-sided games.</strong> A 20-move game decided by one blunder averages out very differently from a long, balanced one. Once a position is completely won or lost, many sites cap the evaluation so that meaningless swings do not inflate the average.</li>
+      <li><strong>Your opponent.</strong> Quiet, simple positions are easy to play accurately; sharp ones are not. A low ACPL against an opponent who never troubled you says less than a moderate one in a tactical fight.</li>
+    </ul>
+    <p>That is why a game-by-game list of where you lost centipawns is usually more useful than the average itself: it shows <em>which</em> moves cost you, which phase they came in, and whether the same pattern keeps returning.</p>
+
     <h2>WHY THE SAME SWING COSTS DIFFERENT AMOUNTS</h2>
     <p>Because of the S-curve, a loss of 100 centipawns does not always cost the same. Using the model: dropping from 0.00 to &minus;1.00 reduces your chances by about 9 percentage points. Dropping from +5.00 to +4.00 reduces them by about 5. Going from +9.00 to +8.00 costs about 1.5, which is almost nothing.</p>
-    <p>This is why a flagged "blunder" in a position that was already completely winning is far less important than a smaller slip in a balanced position. It also means labels based on a fixed centipawn loss (as in ChessDiary's quality labels: roughly 0&ndash;40 best or good, 40&ndash;90 inaccuracy, 90&ndash;200 mistake, 200 and above blunder) are a simplification. They are a useful way to find the moves worth reviewing, but the practical cost depends on where you started.</p>
+    <p>This is why a flagged "blunder" in a position that was already completely winning is far less important than a smaller slip in a balanced position. It also means labels based on a fixed centipawn loss (as in ChessDiary's quality labels: up to 40 best or good, 41&ndash;90 inaccuracy, 91&ndash;200 mistake, more than 200 blunder) are a simplification. They are a useful way to find the moves worth reviewing, but the practical cost depends on where you started.</p>
 
     <h2>WHAT AN ENGINE SCORE DOES NOT TELL YOU</h2>
     <ul>

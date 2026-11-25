@@ -5,13 +5,13 @@
   <!-- Send visitors on the default Firebase hosts to the canonical domain -->
   <script>if (/\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) location.replace("https://chessdiary.app" + location.pathname + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="What move quality labels, centipawn loss, and tactical motifs actually mean in a ChessDiary Stockfish analysis report, and how to use them to study a loss.">
+  <meta name="description" content="What move quality labels, centipawn loss, and tactical motifs mean in a Stockfish analysis report, how to use them to study a loss, and when Stockfish itself can be wrong.">
   <title>How to Read a Stockfish Blunder Report — ChessDiary</title>
   <link rel="canonical" href="https://chessdiary.app/guides/how-to-read-a-stockfish-analysis-report/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ChessDiary">
   <meta property="og:title" content="How to Read a Stockfish Blunder Report — ChessDiary">
-  <meta property="og:description" content="What move quality labels, centipawn loss, and tactical motifs actually mean in a ChessDiary Stockfish analysis report, and how to use them to study a loss.">
+  <meta property="og:description" content="What move quality labels, centipawn loss, and tactical motifs mean in a Stockfish analysis report, how to use them to study a loss, and when Stockfish itself can be wrong.">
   <meta property="og:url" content="https://chessdiary.app/guides/how-to-read-a-stockfish-analysis-report/">
   <meta property="og:image" content="https://chessdiary.app/icons/Icon-512.png">
   <meta name="twitter:card" content="summary">
@@ -32,7 +32,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1687484988403199"
        crossorigin="anonymous"></script>
 
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Read a Stockfish Blunder Report", "description": "What move quality labels, centipawn loss, and tactical motifs actually mean in a ChessDiary Stockfish analysis report, and how to use them to study a loss.", "author": {"@type": "Person", "name": "Venugopal Ramamoorthy", "url": "https://chessdiary.app/about/"}, "publisher": {"@type": "Organization", "name": "ChessDiary", "url": "https://chessdiary.app/"}, "datePublished": "2026-07-26", "dateModified": "2026-10-11", "mainEntityOfPage": "https://chessdiary.app/guides/how-to-read-a-stockfish-analysis-report/"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Read a Stockfish Blunder Report", "description": "What move quality labels, centipawn loss, and tactical motifs mean in a Stockfish analysis report, how to use them to study a loss, and when Stockfish itself can be wrong.", "author": {"@type": "Person", "name": "Venugopal Ramamoorthy", "url": "https://chessdiary.app/about/"}, "publisher": {"@type": "Organization", "name": "ChessDiary", "url": "https://chessdiary.app/"}, "datePublished": "2026-07-26", "dateModified": "2026-11-25", "mainEntityOfPage": "https://chessdiary.app/guides/how-to-read-a-stockfish-analysis-report/"}</script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -110,7 +110,15 @@
     </ul>
 
     <h2>2. CENTIPAWN LOSS, IN PLAIN TERMS</h2>
-    <p>A centipawn is one-hundredth of a pawn's worth of advantage — the engine's standard unit for position evaluation. Centipawn loss on a given move is the difference between the position's evaluation before and after that move, from your perspective: how much of your advantage (or how much further behind) that specific move cost you. A small inaccuracy might cost 20–40 centipawns; a real blunder frequently costs 150–300 or more. It's a precise number, but the quality label next to it is usually the faster thing to scan for.</p>
+    <p>A centipawn is one-hundredth of a pawn's worth of advantage — the engine's standard unit for position evaluation. Centipawn loss on a given move is the difference between the position's evaluation before and after that move, from your perspective: how much of your advantage (or how much further behind) that specific move cost you. The quality labels are simply bands of this number:</p>
+    <ul>
+      <li><strong>Best:</strong> 0–10 centipawns lost</li>
+      <li><strong>Good:</strong> 11–40</li>
+      <li><strong>Inaccuracy:</strong> 41–90</li>
+      <li><strong>Mistake:</strong> 91–200</li>
+      <li><strong>Blunder:</strong> more than 200 — two pawns' worth or more, which usually means material or a decisive attack was given away</li>
+    </ul>
+    <p>It's a precise number, but the quality label next to it is usually the faster thing to scan for. One caution: the same loss matters far more in a balanced position than in one that was already won or lost, which our guide on <a href="/guides/centipawns-and-win-probability/">centipawns and win probability</a> explains.</p>
 
     <h2>3. MOTIF — WHAT KIND OF MISTAKE IT WAS</h2>
     <p>When a mistake or blunder fits a recognizable tactical pattern, the report tags it — a fork, a pin, a hanging piece, a back-rank issue, and so on. This is the field worth tracking across multiple games: a single blunder is one bad move, but if the motif field says "hanging piece" on three of your last five losses, that's not bad luck, it's a specific habit worth fixing. (Our common blunder patterns guide walks through what each motif actually looks like on the board.)</p>
@@ -133,6 +141,17 @@
       <li><strong>Motif:</strong> Sacrifice</li>
     </ul>
     <p>Reading these together: before <code>9...b5</code>, White was already better, but only by a little. The move itself gives up a pawn's worth of material to try to open lines against White's king — a real idea, just one that doesn't work here, which is exactly what "sacrifice" as a motif tag means as opposed to "hanging piece" (an accidental loss) or "fork" (a tactical trick that wins material, not loses it). The 147-point jump tells you precisely how much that attempt cost; the quality label "mistake" rather than "blunder" tells you the position wasn't yet lost outright at that specific point — it's the moves right after it, compounding the problem, that turn it decisive. That's the kind of distinction a bare win/loss result never shows you.</p>
+
+    <h2>8. CAN STOCKFISH ITSELF BLUNDER?</h2>
+    <p>It's a fair question once you start trusting the labels. The short answer: Stockfish does not blunder in the way people do — it never overlooks a piece left hanging or a one-move mate — but its <em>evaluations</em> are not infallible, and a report is only as deep as the search behind it.</p>
+    <p>Engines judge a position by searching a certain number of moves ahead. ChessDiary's server analyses every move of your game to a fixed depth of 12 half-moves, which keeps a whole game's analysis to a few seconds. That is far beyond what any club player calculates over the board, but shallow by engine standards, and it means a few kinds of verdict deserve a second look:</p>
+    <ul>
+      <li><strong>Long forcing lines.</strong> If the real point of a sacrifice only appears fifteen or twenty moves later, a 12-ply search can judge it before the payoff arrives. Engineers call this the horizon effect. A "mistake" on a deep sacrifice is the label most worth double-checking.</li>
+      <li><strong>Fortresses and blocked positions.</strong> An engine can show a large advantage in a position that is actually a dead draw, because no amount of shuffling breaks through. If the evaluation says +2 but nothing seems to make progress, trust your eyes as well.</li>
+      <li><strong>Endgames with few pieces.</strong> Exact theory (opposition, key squares, tablebase results) can be beyond a shallow search. Our <a href="/guides/king-and-pawn-endgames-opposition-key-squares/">king and pawn endgames guide</a> covers the ideas the engine may not show you.</li>
+      <li><strong>Small swings in complicated positions.</strong> A 50–150 centipawn verdict in a sharp middlegame can change if you search deeper. A swing of 300 or more, on the other hand, is almost always a real error: something concrete was lost.</li>
+    </ul>
+    <p>A sensible rule of thumb: <strong>trust the big swings, investigate the medium ones</strong>. For the two or three moves that decided your game, paste the position into a deeper engine — the free analysis board on Lichess runs Stockfish much longer — and see whether the verdict holds. And if a report says it came from Gemini rather than Stockfish (section 6), treat every label as a hint rather than a measurement: a language model can genuinely be wrong about a position in a way an engine is not.</p>
 
     <div class="cta-box">
       <p>ChessDiary runs this same report on every game in your library, so you can see not just that you blundered, but which phase, which pattern, and how often — across your whole history, not just one game.</p>
