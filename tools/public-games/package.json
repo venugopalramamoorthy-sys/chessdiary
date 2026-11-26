@@ -1,0 +1,11 @@
+{
+  "name": "chessdiary-public-games",
+  "private": true,
+  "description": "Builds static public game report pages and moderates reports (see docs/public-game-reports.md)",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

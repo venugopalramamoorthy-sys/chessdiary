@@ -38,6 +38,7 @@ assert.ok(page.includes('pagead2.googlesyndication.com'), 'static report carries
 assert.ok(page.includes('"@type":"Article"') && page.includes('"datePublished":"2026-11-01"'));
 assert.ok(!page.includes('report-render.js') && !page.includes('CD:LOADER') && !page.includes('CD:HEAD'));
 assert.ok(page.includes("gtag('config', 'G-8KWDLD0JLY')"), 'GA tag must be present');
+assert.ok(page.includes("gtag('config', 'G-T6JH6LZ7VD')"), 'Firebase GA stream tag must be present');
 assert.ok(page.includes('location.replace("https://chessdiary.app"'), 'canonical-host redirect must be present');
 
 // Content: notes, all three moments with boards, move list, guide links.

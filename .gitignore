@@ -59,6 +59,9 @@ firestore-debug.log
 node_modules/
 package.json
 package-lock.json
+# deploy.sh runs `npm ci` here, so this one must be committed
+!tools/public-games/package.json
+!tools/public-games/package-lock.json
 e2e/playwright-report/
 e2e/test-results/
 

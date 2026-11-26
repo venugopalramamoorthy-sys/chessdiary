@@ -91,7 +91,7 @@ These files must be obtained separately and placed locally before building:
 - Release signing config reads from `android/key.properties` (not committed)
 
 ## Google Analytics tag — do not remove or change
-The gtag.js snippet (measurement ID `G-8KWDLD0JLY`) must be present, verbatim, in the `<head>` of every static HTML page:
+The gtag.js snippet (measurement ID `G-8KWDLD0JLY`, plus a second `gtag('config', 'G-T6JH6LZ7VD');` line that feeds the "ChessDiary Web" stream in the Firebase-linked GA property `chessdiary-7f1e3`) must be present, verbatim, in the `<head>` of every static HTML page:
 `web/index.html`, `web/landing/index.html`, `web/privacy/index.html`, `web/delete-account/index.html`, `web/guides/index.html`, `web/404.html`, all files under `web/guides/*/index.html` (the guide articles), and `web/g/index.html` (the public game report template — every generated `/g/<slug>/` and `/games/` page inherits the tag from it).
 Any change to these files — restructuring `<head>`, rewriting a page, adding new pages, running a formatter/linter — must leave this tag intact and must not introduce a different measurement ID. If a change legitimately requires removing/moving it, call it out explicitly rather than dropping it silently. Do not swap in a different `G-XXXXXXXXXX` ID unless the user explicitly provides a new one.
 
