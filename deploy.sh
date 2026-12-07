@@ -2,6 +2,12 @@
 # ChessDiary deploy: build Flutter web release and push to Firebase Hosting
 set -e
 
+# Static-site gate: stale dates/sitemap/guide cards, drafts (TODO text or
+# links to noindex pages) on public pages, broken links, missing GA tag.
+# Fix with `python scripts/site/pages.py all` (or finish the draft) and retry.
+echo "Checking static pages..."
+python scripts/site/pages.py check
+
 echo "Building Flutter web release..."
 flutter build web --release
 
