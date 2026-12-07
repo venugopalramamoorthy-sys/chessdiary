@@ -32,7 +32,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1687484988403199"
        crossorigin="anonymous"></script>
 
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Read a Stockfish Blunder Report", "description": "What move quality labels, centipawn loss, and tactical motifs mean in a Stockfish analysis report, how to use them to study a loss, and when Stockfish itself can be wrong.", "author": {"@type": "Person", "name": "Venugopal Ramamoorthy", "url": "https://chessdiary.app/about/"}, "publisher": {"@type": "Organization", "name": "ChessDiary", "url": "https://chessdiary.app/"}, "datePublished": "2026-07-26", "dateModified": "2026-11-25", "mainEntityOfPage": "https://chessdiary.app/guides/how-to-read-a-stockfish-analysis-report/"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Read a Stockfish Blunder Report", "description": "What move quality labels, centipawn loss, and tactical motifs mean in a Stockfish analysis report, how to use them to study a loss, and when Stockfish itself can be wrong.", "author": {"@type": "Person", "name": "Venugopal Ramamoorthy", "url": "https://chessdiary.app/about/"}, "publisher": {"@type": "Organization", "name": "ChessDiary", "url": "https://chessdiary.app/"}, "datePublished": "2026-07-26", "dateModified": "2026-12-07", "mainEntityOfPage": "https://chessdiary.app/guides/how-to-read-a-stockfish-analysis-report/"}</script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -81,6 +81,9 @@
     .related h3 { font-family: 'Anton', Impact, sans-serif; font-size: 14px; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 14px; }
     .related a { display: block; font-size: 14px; margin-bottom: 8px; }
     footer { text-align: center; padding: 32px 24px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    figure.board { margin: 26px 0; text-align: center; }
+    figure.board img { display: block; margin: 0 auto; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--white); }
+    figure.board figcaption { font-size: 13px; font-style: italic; color: var(--muted); margin-top: 10px; line-height: 1.5; max-width: 460px; margin-left: auto; margin-right: auto; }
   </style>
 </head>
 <body>
@@ -94,7 +97,7 @@
     <div class="page-eyebrow"><span>Guide 07 · Analysis</span></div>
     <h1>HOW TO READ A STOCKFISH BLUNDER REPORT</h1>
     <p class="byline">By Venugopal Ramamoorthy — tournament chess player and <a href="/about/">creator of ChessDiary</a></p>
-    <p class="page-dates">Published <time datetime="2026-07-26">26 July 2026</time> · Updated <time datetime="2026-11-25">25 November 2026</time></p>
+    <p class="page-dates">Published <time datetime="2026-07-26">26 July 2026</time> · Updated <time datetime="2026-12-07">7 December 2026</time></p>
 
     <p>Running an analysis produces more than just a list of blunders — it's a move-by-move report with a quality label, an estimated cost in centipawns, and sometimes the tactical pattern behind the mistake. Knowing what each field actually measures turns the report from a red-and-orange list into something you can actually study from.</p>
 
@@ -136,6 +139,7 @@
 
     <h2>7. A REAL EXAMPLE, FIELD BY FIELD</h2>
     <p>Abstract definitions only go so far, so here's one real flagged move from an actual ChessDiary report — move 9 of Morphy's Opera Game, where Black played <code>9...b5</code> (see the <a href="/sample-analysis/">full report</a> for every move):</p>
+    <figure class="board"><img src="/img/diagrams/how-to-read-a-stockfish-analysis-report-1.svg" width="360" height="360" alt="White: Ke1, Qb3, Ra1, Rh1, Bc4, Bg5, Nc3, pawns a2 b2 c2 e4 f2 g2 h2. Black: Ke8, Qe7, Ra8, Rh8, Bf8, Nb8, Nf6, pawns a7 b5 c6 e5 f7 g7 h7. White to move." loading="lazy" decoding="async"><figcaption>Morphy's Opera Game after <strong>9...b5</strong>, the move in this example. White to move.</figcaption></figure>
     <ul>
       <li><strong>Quality:</strong> Mistake</li>
       <li><strong>Evaluation after:</strong> +3.56 (White)</li>
