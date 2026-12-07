@@ -92,13 +92,19 @@ These files must be obtained separately and placed locally before building:
 
 ## Google Analytics tag — do not remove or change
 The gtag.js snippet (measurement ID `G-8KWDLD0JLY`) must be present, verbatim, in the `<head>` of every static HTML page:
-`web/index.html`, `web/landing/index.html`, `web/privacy/index.html`, `web/delete-account/index.html`, `web/guides/index.html`, `web/404.html`, all files under `web/guides/*/index.html` (the guide articles), and `web/g/index.html` (the public game report template — every generated `/g/<slug>/` and `/games/` page inherits the tag from it).
+`web/index.html`, `web/landing/index.html`, `web/privacy/index.html`, `web/delete-account/index.html`, `web/guides/index.html`, `web/404.html`, all files under `web/guides/*/index.html` (the guide articles), and `web/g/index.html` (the public game report template — every generated `/g/<slug>/` and `/games/` page inherits the tag from it), plus `web/tools/index.html` and every `web/tools/*/index.html` tool page, `web/terms/index.html` and `web/research/**/index.html`. `python scripts/site/pages.py check` (run by `deploy.sh`) fails if any page loses the tag.
 Any change to these files — restructuring `<head>`, rewriting a page, adding new pages, running a formatter/linter — must leave this tag intact and must not introduce a different measurement ID. If a change legitimately requires removing/moving it, call it out explicitly rather than dropping it silently. Do not swap in a different `G-XXXXXXXXXX` ID unless the user explicitly provides a new one.
+
+## Static site maintenance
+- `python scripts/site/pages.py all` regenerates the visible guide dates, the /guides/ cards and `web/sitemap.xml`; `check` is the deploy gate (run by `deploy.sh`). Dates come only from each page's JSON-LD `dateModified` (or `<meta name="last-modified">` on pages without JSON-LD) — change them only when content really changes, never from git dates.
+- Drafts: a page with `<meta name="robots" content="noindex">` is a draft (e.g. `/terms/`, `/research/template/`) — out of the sitemap, and public pages must not link to it. Unfinished writing lives in `<!-- TODO(venu): ... -->` comments; a public page may never show the text "TODO".
+- New guide: add its slug to `GUIDE_CATEGORY` in `scripts/site/pages.py` and a card on /guides/. Board diagrams: `python scripts/site/diagram.py <name> --moves "..."` (only positions the article states).
+- `/tools/pgn-viewer/engine/` is an unmodified Stockfish 10 WASM build (GPL-3.0, licence alongside); chess.js and cm-chessboard load from jsDelivr at pinned versions.
 
 ## Known design decisions (don't "fix" these)
 - Stockfish analysis falls back to Gemini automatically — intentional, not a bug
 - Dark theme only, no light mode — intentional
 - Public game reports always start `approved: false`; only the Admin SDK (`tools/public-games/reports.js`) approves, and any edit from the app resets it — intentional moderation, not a bug
-- AdSense script loads only on content pages (guides, sample analyses, approved game reports); the home page verifies the site with the `google-adsense-account` meta tag instead
+- AdSense script loads only on content pages (guides, sample analyses, tools, approved game reports); the home page verifies the site with the `google-adsense-account` meta tag instead
 - Web and Android share the same codebase; platform differences handled with `kIsWeb` guards
 - `WT.offWhite` / `WT.cream` / `WT.ink` / `WT.muted` are legacy static constants — prefer the dynamic getters (`WT.scaffoldBg`, `WT.altBg`, `WT.textColor`, `WT.mutedColor`) in any new web code
