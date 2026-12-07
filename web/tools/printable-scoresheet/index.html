@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Send visitors on the default Firebase hosts to the canonical domain -->
+  <script>if (/\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) location.replace("https://chessdiary.app" + location.pathname + location.search + location.hash);</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Make a printable chess scoresheet for A4 or Letter paper, with 60 or 100 move rows and your event details filled in.">
+  <title>Printable Scoresheet — ChessDiary</title>
+  <link rel="canonical" href="https://chessdiary.app/tools/printable-scoresheet/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ChessDiary">
+  <meta property="og:title" content="Printable Scoresheet — ChessDiary">
+  <meta property="og:description" content="Make a printable chess scoresheet for A4 or Letter paper, with 60 or 100 move rows and your event details filled in.">
+  <meta property="og:url" content="https://chessdiary.app/tools/printable-scoresheet/">
+  <meta property="og:image" content="https://chessdiary.app/icons/Icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8KWDLD0JLY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-8KWDLD0JLY');
+  </script>
+
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1687484988403199"
+       crossorigin="anonymous"></script>
+
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Printable Chess Scoresheet", "description": "Make a printable chess scoresheet for A4 or Letter paper, with 60 or 100 move rows and your event details filled in.", "url": "https://chessdiary.app/tools/printable-scoresheet/", "applicationCategory": "GameApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFreeWithoutLogin": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Venugopal Ramamoorthy", "url": "https://chessdiary.app/about/"}, "publisher": {"@type": "Organization", "name": "ChessDiary", "url": "https://chessdiary.app/"}, "datePublished": "2026-12-07", "dateModified": "2026-12-07"}</script>
+  <link rel="stylesheet" href="/tools/tools.css">
+  <style id="page-size">@page { size: A4; margin: 10mm; }</style>
+  <style>
+    .sheet { background: var(--white); border: 1px solid var(--border); padding: 18px; margin-top: 24px; color: #000; font-family: Arial, Helvetica, sans-serif; }
+    .sheet h2 { font-family: Arial, Helvetica, sans-serif; font-size: 18px; letter-spacing: 0; margin: 0 0 10px; text-align: center; }
+    .hdr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid #000; }
+    .hdr div { border: 1px solid #000; padding: 4px 6px; min-height: 34px; font-size: 13px; }
+    .hdr small { display: block; font-size: 9px; text-transform: uppercase; color: #444; }
+    .hdr .wide { grid-column: span 2; }
+    .sheet-moves { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    table.moves { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.moves th, table.moves td { border: 1px solid #000; height: 22px; padding: 0 4px; }
+    .sheet[data-layout="100"] table.moves td { height: 14.5px; font-size: 10px; }
+    table.moves .n { width: 30px; text-align: center; color: #333; }
+    .sign { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 14px; font-size: 11px; }
+    .sign div { border-top: 1px solid #000; padding-top: 3px; }
+    @media print {
+      body > *:not(main), main > *:not(#sheet) { display: none !important; }
+      main { padding: 0; max-width: none; }
+      .sheet { border: 0; padding: 0; margin: 0; }
+      html, body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site">
+    <a href="/" class="logo">CHESS<span>DIARY</span></a>
+    <a href="/tools/" class="back-link">← All tools</a>
+  </header>
+
+  <main>
+    <div class="page-eyebrow"><span>Tools</span></div>
+    <h1>PRINTABLE SCORESHEET</h1>
+    <p class="lead">Fill in as much or as little as you like, choose the layout and paper size, then print. Blank fields print as empty boxes to write in by hand.</p>
+
+    <div class="panel">
+      <div class="row">
+        <div><label for="event">Event</label><input id="event"></div>
+        <div><label for="date">Date</label><input id="date"></div>
+        <div><label for="round">Round</label><input id="round"></div>
+        <div><label for="board">Board</label><input id="board"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label for="white">White</label><input id="white"></div>
+        <div><label for="black">Black</label><input id="black"></div>
+        <div><label for="tc">Time control</label><input id="tc"></div>
+        <div><label for="result">Result</label><input id="result"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label for="layout">Layout</label><select id="layout"><option value="60">60 moves (larger boxes)</option><option value="100">100 moves (compact)</option></select></div>
+        <div><label for="paper">Paper</label><select id="paper"><option value="A4">A4</option><option value="letter">US Letter</option></select></div>
+      </div>
+      <div class="actions"><button type="button" id="print">Print scoresheet</button></div>
+    </div>
+
+    <div class="sheet" id="sheet" data-layout="60">
+      <h2>Chess Scoresheet</h2>
+      <div class="hdr">
+        <div class="wide"><small>Event</small><span id="s-event"></span></div>
+        <div><small>Date</small><span id="s-date"></span></div>
+        <div><small>Round / Board</small><span id="s-round"></span> <span id="s-board"></span></div>
+        <div class="wide"><small>White</small><span id="s-white"></span></div>
+        <div class="wide"><small>Black</small><span id="s-black"></span></div>
+        <div class="wide"><small>Time control</small><span id="s-tc"></span></div>
+        <div class="wide"><small>Result</small><span id="s-result"></span></div>
+      </div>
+      <div class="sheet-moves" id="sheet-moves"></div>
+      <div class="sign"><div>White's signature</div><div>Black's signature</div><div>Arbiter</div></div>
+    </div>
+    <script src="scoresheet.js"></script>
+
+    <!-- TODO(venu): "How to use / how it works" section, 150-300 words, as <h2>HOW IT WORKS</h2> + paragraphs. -->
+    <!-- TODO(venu): FAQ block, e.g. <h2>QUESTIONS</h2> with 3-5 question/answer pairs. -->
+
+    <div class="cta-box"><p>After the game, photograph the sheet: <a href="/app">ChessDiary</a> reads handwritten scoresheets and analyses the game for you.</p></div>
+
+    <div class="related">
+      <h3>RELATED GUIDES</h3>
+      <a href="/guides/how-to-read-a-chess-scoresheet/">How to Read (and Keep) a Chess Scoresheet →</a>
+      <a href="/guides/photographing-a-scoresheet-for-ocr/">How to Photograph a Scoresheet for Accurate OCR →</a>
+      <a href="/guides/scoresheet-ocr-messy-handwriting/">How ChessDiary Reads Messy Handwriting (and When It Can't) →</a>
+    </div>
+  </main>
+
+  <footer class="site">
+    &copy; 2026 ChessDiary &nbsp;·&nbsp; <a href="/">chessdiary.app</a> &nbsp;·&nbsp;
+    <a href="/guides/">All Guides</a> &nbsp;·&nbsp;
+    <a href="/tools/">Tools</a> &nbsp;·&nbsp;
+    <a href="/about/">About</a> &nbsp;·&nbsp;
+    <a href="/sample-analysis/">Sample Analysis</a> &nbsp;·&nbsp;
+    <a href="/contact/">Contact</a> &nbsp;·&nbsp;
+    <a href="/privacy/">Privacy Policy</a> &nbsp;·&nbsp;
+    <a href="/delete-account/">Delete My Account</a>
+  </footer>
+
+</body>
+</html>
