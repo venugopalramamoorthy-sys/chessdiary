@@ -18,7 +18,8 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"></noscript>
 
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8KWDLD0JLY"></script>
   <script>
@@ -84,7 +85,7 @@
     .related h3 { font-family: 'Anton', Impact, sans-serif; font-size: 14px; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 14px; font-weight: 400; }
     .related a { display: block; font-size: 14px; margin-bottom: 8px; }
     .takeaways { background: var(--white); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 4px; padding: 18px 22px 6px; margin: 0 0 32px; }
-    .takeaways h3 { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 1.5px; color: var(--green); margin: 0 0 8px; }
+    .takeaways h2 { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 1.5px; color: var(--green); margin: 0 0 8px; }
     .takeaways ul { margin-bottom: 12px; }
     .takeaways ul li { border: none; padding: 4px 0 4px 20px; font-size: 14.5px; }
     .takeaways ul li::before { top: 7px; }
@@ -121,7 +122,7 @@
     <p>This guide covers the three that matter most: the rule of the square for racing pawns, key squares for escorting them, and the opposition for deciding who gets there first. Every position below has been checked against a chess engine, so the results are not guesswork.</p>
 
     <div class="takeaways">
-      <h3>KEY TAKEAWAYS</h3>
+      <h2>KEY TAKEAWAYS</h2>
       <ul>
         <li>King-and-pawn endings are exact: each one is a win or a draw, so you should know the result before you trade into it.</li>
         <li>The <strong>rule of the square</strong> tells you whether a king can catch a running pawn without counting moves.</li>

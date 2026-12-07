@@ -21,7 +21,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"></noscript>
+  <noscript><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"></noscript></noscript>
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8KWDLD0JLY"></script>
@@ -587,19 +588,12 @@
         script.async = true;
         document.body.appendChild(script);
       }
-      if ('IntersectionObserver' in window) {
-        var observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              loadWeb3Forms();
-              observer.disconnect();
-            }
-          });
-        }, { rootMargin: '400px' });
-        observer.observe(betaSection);
-      } else {
-        loadWeb3Forms();
-      }
+      // Load it on first interaction with the form, not when the section
+      // scrolls into view: on phones the section sits right under the hero,
+      // so "visible" meant every visitor downloaded ~1.2 MB of hCaptcha.
+      ['focusin', 'pointerdown', 'touchstart'].forEach(function (type) {
+        betaSection.addEventListener(type, loadWeb3Forms, { once: true, passive: true });
+      });
 
       var form = document.getElementById('beta-form');
       var status = document.getElementById('form-status');

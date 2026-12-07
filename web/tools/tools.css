@@ -54,7 +54,7 @@ table.data th { font-size: 12px; text-transform: uppercase; letter-spacing: .5px
 .note { font-size: 13px; color: var(--muted); font-style: italic; }
 
 .related { margin-top: 48px; }
-.related h3 { font-family: 'Anton', Impact, sans-serif; font-size: 14px; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 12px; }
+.related h2 { font-family: 'Anton', Impact, sans-serif; font-size: 14px; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 12px; }
 .related a { display: block; font-size: 14px; margin-bottom: 8px; }
 .cta-box { background: var(--cream); border-left: 3px solid var(--green); padding: 18px 22px; margin: 40px 0 0; }
 .cta-box p { margin: 0; font-size: 14px; }
