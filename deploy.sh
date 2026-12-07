@@ -9,7 +9,14 @@ echo "Checking static pages..."
 python scripts/site/pages.py check
 
 echo "Building Flutter web release..."
+# Start from a clean output folder: Flutter's incremental copy of web/ into
+# build/web has twice dropped static files (g/index.html, sitemap.xml,
+# robots.txt, 404.html) right after web/ changed.
+rm -rf build/web
 flutter build web --release
+for f in index.html sitemap.xml robots.txt ads.txt 404.html g/index.html landing/index.html tools/index.html; do
+  [ -f "build/web/$f" ] || { echo "Build output is missing $f -- not deploying"; exit 1; }
+done
 
 # Firebase Hosting serves an exact static-file match before consulting
 # rewrites, so the Flutter shell can't stay at build/web/index.html — that
