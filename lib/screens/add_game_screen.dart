@@ -29,9 +29,11 @@ class AddGameScreen extends StatefulWidget {
 
 class _AddGameScreenState extends State<AddGameScreen> {
   // ── State ──────────────────────────────────────
+  // PGN file (single). Scoresheet photos/PDFs go in [_pages] instead.
   Uint8List? _selectedBytes;
-  String? _selectedMimeType;
   String _fileName = '';
+  // Scoresheet pages in reading order: a game often runs past one sheet.
+  final List<ScoresheetFile> _pages = [];
   String _inputType = ''; // 'image', 'pdf', 'text', 'pgn'
 
   final _textCtrl     = TextEditingController();
@@ -73,7 +75,8 @@ class _AddGameScreenState extends State<AddGameScreen> {
 
             const SizedBox(height: 24),
 
-            if (_inputType == 'image' || _inputType == 'pdf' || _inputType == 'pgn') _filePreview(),
+            if (_inputType == 'image' || _inputType == 'pdf') _pagesPicker(),
+            if (_inputType == 'pgn') _filePreview(),
             if (_inputType == 'text') _textInput(),
 
             const SizedBox(height: 24),
@@ -348,62 +351,29 @@ class _AddGameScreenState extends State<AddGameScreen> {
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (_inputType == 'image' && kIsWeb && _isHeicFile) ...[
-                    Icon(Icons.image_rounded, color: accentC, size: 48),
-                    const SizedBox(height: 8),
-                    Text(_fileName,
-                        style: TextStyle(
-                            color: accentC, fontSize: 13, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
-                    Text('HEIC ready for AI parsing',
-                        style: WT.bodySm(11)),
-                  ] else if (_inputType == 'image')
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Image.memory(_selectedBytes!, fit: BoxFit.cover, width: double.infinity),
-                      ),
-                    )
-                  else if (_inputType == 'pgn') ...[
-                    const Text('♟', style: TextStyle(fontSize: 40)),
-                    const SizedBox(height: 8),
-                    Text(_fileName,
-                        style: TextStyle(
-                            color: accentC, fontSize: 13, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
-                    Text('PGN file ready',
-                        style: web
-                            ? WT.bodySm(11)
-                            : const TextStyle(color: AppTheme.textSecondary, fontSize: 11)),
-                  ] else ...[
-                    Icon(Icons.picture_as_pdf_rounded, color: accentC, size: 48),
-                    const SizedBox(height: 8),
-                    Text(_fileName,
-                        style: web
-                            ? WT.bodySm(12)
-                            : const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
-                  ],
+                  const Text('♟', style: TextStyle(fontSize: 40)),
+                  const SizedBox(height: 8),
+                  Text(_fileName,
+                      style: TextStyle(
+                          color: accentC, fontSize: 13, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text('PGN file ready',
+                      style: web
+                          ? WT.bodySm(11)
+                          : const TextStyle(color: AppTheme.textSecondary, fontSize: 11)),
                 ],
               )
             : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    _inputType == 'image'
-                        ? Icons.add_a_photo_rounded
-                        : Icons.upload_file_rounded,
+                    Icons.upload_file_rounded,
                     color: web ? WT.muted : AppTheme.textSecondary,
                     size: 40,
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    _inputType == 'image'
-                        ? (kIsWeb
-                            ? 'Tap to select image (JPG, PNG, WEBP, HEIC)'
-                            : 'Tap to take photo or choose from gallery')
-                        : _inputType == 'pgn'
-                            ? 'Tap to select a .pgn file'
-                            : 'Tap to select PDF or screenshot',
+                    'Tap to select a .pgn file',
                     style: web
                         ? WT.bodySm(13)
                         : const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
@@ -413,6 +383,166 @@ class _AddGameScreenState extends State<AddGameScreen> {
               ),
       ),
     );
+  }
+
+  // Scoresheet pages: thumbnails in reading order, with move up/down and
+  // remove, plus "Add page". All pages are read and joined into one game.
+  Widget _pagesPicker() {
+    final web = kIsWeb;
+    final accentC = web ? WT.greenLt : AppTheme.primary;
+    final muted = web ? WT.mutedColor : AppTheme.textSecondary;
+    final canAdd = _pages.length < GeminiService.maxScoresheetPages && !_parsing;
+    final hint = _pages.isEmpty
+        ? (_inputType == 'image'
+            ? (web
+                ? 'Tap to select scoresheet photos (JPG, PNG, WEBP, HEIC). '
+                    'You can pick several pages at once.'
+                : 'Tap to take a photo or choose pages from your gallery')
+            : 'Tap to select a PDF or screenshots. A multi-page PDF counts as one file.')
+        : 'Game runs over more than one sheet? Add every page in order, '
+            'or upload one PDF with all the pages. Moves are joined into one game.';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: web ? WT.white : AppTheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _pages.isNotEmpty ? accentC : (web ? WT.border : AppTheme.surfaceAlt),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_pages.isEmpty)
+            InkWell(
+              key: const Key('add-first-page'),
+              onTap: canAdd ? _pickFile : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 36),
+                child: Column(children: [
+                  Icon(_inputType == 'image' ? Icons.add_a_photo_rounded : Icons.upload_file_rounded,
+                      color: muted, size: 40),
+                  const SizedBox(height: 10),
+                  Text(hint,
+                      textAlign: TextAlign.center,
+                      style: web ? WT.bodySm(13) : TextStyle(color: muted, fontSize: 13)),
+                ]),
+              ),
+            )
+          else ...[
+            for (var i = 0; i < _pages.length; i++) _pageTile(i),
+            const SizedBox(height: 6),
+            Row(children: [
+              TextButton.icon(
+                key: const Key('add-page'),
+                onPressed: canAdd ? _pickFile : null,
+                icon: Icon(Icons.add_rounded, color: canAdd ? accentC : muted),
+                label: Text(
+                    _pages.length >= GeminiService.maxScoresheetPages
+                        ? 'Max ${GeminiService.maxScoresheetPages} pages'
+                        : 'Add page',
+                    style: TextStyle(color: canAdd ? accentC : muted)),
+              ),
+            ]),
+            Text(hint,
+                style: web ? WT.bodySm(11) : TextStyle(color: muted, fontSize: 11)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _pageTile(int i) {
+    final web = kIsWeb;
+    final page = _pages[i];
+    final muted = web ? WT.mutedColor : AppTheme.textSecondary;
+    final text = web ? WT.textColor : AppTheme.textPrimary;
+    final isImage = page.mimeType.startsWith('image/') &&
+        page.mimeType != 'image/heic' && page.mimeType != 'image/heif';
+    Widget fallbackIcon() => Icon(
+        page.mimeType == 'application/pdf' ? Icons.picture_as_pdf_rounded : Icons.image_rounded,
+        color: muted);
+    return Padding(
+      key: ValueKey(page),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(children: [
+        Container(
+          width: 48, height: 60,
+          decoration: BoxDecoration(
+            color: web ? WT.cream : AppTheme.surfaceAlt,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: isImage
+              ? Image.memory(page.bytes, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => fallbackIcon())
+              : fallbackIcon(),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Page ${i + 1}',
+                style: TextStyle(color: text, fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(page.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: muted, fontSize: 11)),
+          ]),
+        ),
+        IconButton(
+          tooltip: 'Move page up',
+          icon: const Icon(Icons.arrow_upward_rounded, size: 20),
+          color: muted,
+          onPressed: (i == 0 || _parsing) ? null : () => _movePage(i, i - 1),
+        ),
+        IconButton(
+          tooltip: 'Move page down',
+          icon: const Icon(Icons.arrow_downward_rounded, size: 20),
+          color: muted,
+          onPressed: (i == _pages.length - 1 || _parsing) ? null : () => _movePage(i, i + 1),
+        ),
+        IconButton(
+          tooltip: 'Remove page',
+          icon: const Icon(Icons.close_rounded, size: 20),
+          color: muted,
+          onPressed: _parsing ? null : () => _removePage(i),
+        ),
+      ]),
+    );
+  }
+
+  void _movePage(int from, int to) {
+    setState(() {
+      final p = _pages.removeAt(from);
+      _pages.insert(to, p);
+      _parsedData = null;
+      _statusMessage = '';
+    });
+  }
+
+  void _removePage(int i) {
+    setState(() {
+      _pages.removeAt(i);
+      _parsedData = null;
+      _statusMessage = '';
+    });
+  }
+
+  void _addPages(Iterable<ScoresheetFile> files) {
+    final room = GeminiService.maxScoresheetPages - _pages.length;
+    final list = files.toList();
+    setState(() {
+      _pages.addAll(list.take(room));
+      _parsedData = null;
+      _statusMessage = '';
+    });
+    if (list.length > room) {
+      _showError('Only ${GeminiService.maxScoresheetPages} pages per game: '
+          'the extra ${list.length - room} were not added.');
+    }
   }
 
   Widget _textInput() {
@@ -659,6 +789,8 @@ class _AddGameScreenState extends State<AddGameScreen> {
           _previewRow('White', data['playerWhite'] ?? 'Unknown'),
           _previewRow('Black', data['playerBlack'] ?? 'Unknown'),
           _previewRow('Result', data['result'] ?? '*'),
+          if ((data['pageCount'] ?? 1) > 1)
+            _previewRow('Pages', '${data['pageCount']} pages joined into one game'),
           _previewRow('Moves', '${(data['moves'] as List?)?.length ?? 0} moves extracted'),
           if (data['opening'] != null) _previewRow('Opening', data['opening']),
           if (data['event'] != null)   _previewRow('Event', data['event']),
@@ -758,17 +890,12 @@ class _AddGameScreenState extends State<AddGameScreen> {
     setState(() {
       _inputType = type;
       _selectedBytes = null;
-      _selectedMimeType = null;
       _fileName = '';
+      _pages.clear();
       _parsedData = null;
       _statusMessage = '';
     });
     if (type != 'text') await _pickFile();
-  }
-
-  bool get _isHeicFile {
-    final ext = _fileName.toLowerCase().split('.').last;
-    return ext == 'heic' || ext == 'heif';
   }
 
   Future<void> _pickFile() async {
@@ -779,15 +906,10 @@ class _AddGameScreenState extends State<AddGameScreen> {
           final result = await FilePicker.pickFiles(
             type: FileType.custom,
             allowedExtensions: ['png', 'jpg', 'jpeg', 'webp', 'heic', 'heif'],
+            allowMultiple: true,
             withData: true,
           );
-          if (result != null && result.files.single.bytes != null) {
-            setState(() {
-              _selectedBytes = result.files.single.bytes;
-              _selectedMimeType = _mimeTypeOf(result.files.single.name);
-              _fileName = result.files.single.name;
-            });
-          }
+          if (result != null) _addPages(_filesOf(result));
         } else {
           final picker = ImagePicker();
           final source = await showModalBottomSheet<ImageSource>(
@@ -798,13 +920,13 @@ class _AddGameScreenState extends State<AddGameScreen> {
               children: [
                 ListTile(
                   leading: const Icon(Icons.camera_alt_rounded, color: AppTheme.primary),
-                  title: const Text('Take Photo',
-                      style: TextStyle(color: AppTheme.textPrimary)),
+                  title: Text(_pages.isEmpty ? 'Take Photo' : 'Photograph next page',
+                      style: const TextStyle(color: AppTheme.textPrimary)),
                   onTap: () => Navigator.pop(context, ImageSource.camera),
                 ),
                 ListTile(
                   leading: const Icon(Icons.photo_library_rounded, color: AppTheme.primary),
-                  title: const Text('Choose from Gallery',
+                  title: const Text('Choose from Gallery (one or more pages)',
                       style: TextStyle(color: AppTheme.textPrimary)),
                   onTap: () => Navigator.pop(context, ImageSource.gallery),
                 ),
@@ -812,15 +934,18 @@ class _AddGameScreenState extends State<AddGameScreen> {
             ),
           );
           if (source == null) return;
-          final xFile = await picker.pickImage(source: source, imageQuality: 85);
-          if (xFile != null) {
-            final bytes = await xFile.readAsBytes();
-            setState(() {
-              _selectedBytes = bytes;
-              _selectedMimeType = _mimeTypeOf(xFile.name);
-              _fileName = xFile.name;
-            });
+          final List<XFile> xFiles;
+          if (source == ImageSource.camera) {
+            final shot = await picker.pickImage(source: source, imageQuality: 85);
+            xFiles = shot == null ? [] : [shot];
+          } else {
+            xFiles = await picker.pickMultiImage(imageQuality: 85);
           }
+          final pages = <ScoresheetFile>[];
+          for (final x in xFiles) {
+            pages.add(ScoresheetFile(await x.readAsBytes(), _mimeTypeOf(x.name), x.name));
+          }
+          if (pages.isNotEmpty) _addPages(pages);
         }
       } else if (_inputType == 'pgn') {
         final result = await FilePicker.pickFiles(
@@ -831,7 +956,6 @@ class _AddGameScreenState extends State<AddGameScreen> {
         if (result != null && result.files.single.bytes != null) {
           setState(() {
             _selectedBytes = result.files.single.bytes;
-            _selectedMimeType = 'text/plain';
             _fileName = result.files.single.name;
           });
         }
@@ -839,20 +963,20 @@ class _AddGameScreenState extends State<AddGameScreen> {
         final result = await FilePicker.pickFiles(
           type: FileType.custom,
           allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'heic', 'heif'],
+          allowMultiple: true,
           withData: true,
         );
-        if (result != null && result.files.single.bytes != null) {
-          setState(() {
-            _selectedBytes = result.files.single.bytes;
-            _selectedMimeType = _mimeTypeOf(result.files.single.name);
-            _fileName = result.files.single.name;
-          });
-        }
+        if (result != null) _addPages(_filesOf(result));
       }
     } catch (e) {
       _showError('Could not select file: $e');
     }
   }
+
+  static List<ScoresheetFile> _filesOf(FilePickerResult result) => [
+        for (final f in result.files)
+          if (f.bytes != null) ScoresheetFile(f.bytes!, _mimeTypeOf(f.name), f.name),
+      ];
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -898,13 +1022,19 @@ class _AddGameScreenState extends State<AddGameScreen> {
         final content = utf8.decode(_selectedBytes!);
         result = PgnParser.parse(content);
       } else {
-        if (_selectedBytes == null) {
-          _showError('Please select a file first.');
+        if (_pages.isEmpty) {
+          _showError('Please add your scoresheet first.');
           return;
         }
         setState(() => _statusMessage = 'AI is reading your scoresheet...');
-        result = await GeminiService.parseScoreSheetImage(
-          _selectedBytes!, _selectedMimeType ?? 'image/jpeg');
+        result = await GeminiService.parseScoresheetPages(
+          List.of(_pages),
+          onPage: (page, count) {
+            if (count > 1 && mounted) {
+              setState(() => _statusMessage = 'AI is reading page $page of $count...');
+            }
+          },
+        );
       }
 
       setState(() {

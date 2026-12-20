@@ -9,6 +9,7 @@ import 'dart:typed_data' show Uint8List;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 import '../models/game_model.dart';
+import 'scoresheet_merge.dart';
 
 // ── Coaching insight value objects ────────────────────────────────────────────
 
@@ -184,6 +185,14 @@ class CoachingData {
   }
 }
 
+/// One page (photo or PDF) of a scoresheet.
+class ScoresheetFile {
+  final Uint8List bytes;
+  final String mimeType;
+  final String name;
+  const ScoresheetFile(this.bytes, this.mimeType, [this.name = '']);
+}
+
 class GeminiService {
   // All Gemini calls are routed through the Render proxy so no API key
   // lives in client code. The key is set as GEMINI_API_KEY on the server.
@@ -298,10 +307,49 @@ class GeminiService {
   // 1. PARSE SCORESHEET FROM IMAGE
   // ─────────────────────────────────────────────
   static Future<Map<String, dynamic>> parseScoreSheetImage(
-      Uint8List bytes, String mimeType) async {
+          Uint8List bytes, String mimeType) =>
+      parseScoresheetPages([ScoresheetFile(bytes, mimeType)]);
 
-    const prompt = '''
-You are an expert chess scoresheet reader. Carefully analyze this image and extract every chess move written on it.
+  /// Most pages a single game may have. Each page is one AI request, and the
+  /// proxy allows 10 per minute per user.
+  static const int maxScoresheetPages = 6;
+
+  /// Reads a scoresheet that spans several photos/files and returns ONE game.
+  /// The proxy accepts one image per request, so every page is read on its
+  /// own (in order) and the rows are joined by [ScoresheetMerge.merge].
+  /// A multi-page PDF can also be sent as a single file.
+  static Future<Map<String, dynamic>> parseScoresheetPages(
+    List<ScoresheetFile> files, {
+    void Function(int page, int count)? onPage,
+  }) async {
+    if (files.isEmpty) throw Exception('Add at least one page.');
+    if (files.length > maxScoresheetPages) {
+      throw Exception('A game can have at most $maxScoresheetPages pages.');
+    }
+    final pages = <Map<String, dynamic>>[];
+    for (var i = 0; i < files.length; i++) {
+      onPage?.call(i + 1, files.length);
+      final f = files[i];
+      try {
+        final text = await _generateWithImage(
+            f.bytes, f.mimeType, scoresheetPagePrompt(i + 1, files.length));
+        pages.add(_extractJson(text));
+      } catch (e) {
+        final which = files.length > 1 ? ' page ${i + 1}' : '';
+        throw Exception(
+            'Failed to parse scoresheet$which: ${e.toString().replaceFirst('Exception: ', '')}');
+      }
+    }
+    return ScoresheetMerge.merge(pages);
+  }
+
+  static String scoresheetPagePrompt(int page, int count) {
+    final position = count == 1
+        ? 'This file holds a chess scoresheet. If it has several pages, read them all in order.'
+        : 'This is page $page of $count of ONE game\'s scoresheet. '
+            'The other pages are read separately and joined afterwards, so report only what is on this page.';
+    return '''
+You are an expert chess scoresheet reader. $position
 
 Return ONLY a valid JSON object — no markdown, no extra text, just raw JSON:
 {
@@ -310,29 +358,22 @@ Return ONLY a valid JSON object — no markdown, no extra text, just raw JSON:
   "result": "1-0 or 0-1 or 1/2-1/2 or *",
   "event": "tournament name or null",
   "date": "YYYY-MM-DD or null",
-  "moves": ["e4", "e5", "Nf3", "Nc6"],
-  "pgn": "full PGN string here",
+  "rows": [{"n": 1, "w": "e4", "b": "e5"}, {"n": 2, "w": "Nf3", "b": "Nc6"}],
   "opening": "Opening name if identifiable or null",
   "ratingWhite": null,
   "ratingBlack": null,
-  "totalMoves": 0,
   "parseConfidence": "high or medium or low",
   "notes": "any issues encountered"
 }
 
 Important rules:
-- moves array = alternating White and Black moves in algebraic notation
-- pgn = complete PGN with headers and moves
-- If handwriting is unclear, make your best guess and set parseConfidence to "low"
-- Include all moves you can read even if the game is incomplete
+- rows = one entry per numbered line that has a move written on it, in order. Skip blank lines.
+- n = the move number printed or written on that line, exactly as on the sheet (even if this page starts again at 1).
+- w = White's move, b = Black's move, in standard algebraic notation (e.g. Nf3, exd5, O-O, e8=Q).
+- Use null for an empty cell: for example when White's move of the first line is on the previous page, or the game ended after White's move.
+- result = only if a result is written on this page, otherwise "*".
+- If handwriting is unclear, make your best guess and set parseConfidence to "low".
 ''';
-
-    try {
-      final text = await _generateWithImage(bytes, mimeType, prompt);
-      return _extractJson(text);
-    } catch (e) {
-      throw Exception('Failed to parse scoresheet image: $e');
-    }
   }
 
   // ─────────────────────────────────────────────
