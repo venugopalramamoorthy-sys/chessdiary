@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_model.dart';
 import '../services/admob_service.dart';
+import '../services/app_update_service.dart';
 import '../services/game_service.dart';
 import '../services/import_manager.dart';
 import '../utils/theme.dart';
@@ -74,6 +75,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     ImportManager.instance.progressStream.listen((p) {
       if (mounted) setState(() => _importProgress = p);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await AppUpdateService.maybeShowWhatsNew(context);
+      if (!mounted) return;
+      await AppUpdateService.checkForPlayUpdate(context);
     });
   }
 
