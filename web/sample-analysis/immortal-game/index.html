@@ -18,7 +18,8 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"></noscript>
 
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8KWDLD0JLY"></script>
   <script>
@@ -54,6 +55,7 @@
     h1 { font-family: 'Anton', Impact, sans-serif; font-size: 40px; letter-spacing: 1px; line-height: 1.05; color: var(--ink); margin-bottom: 12px; }
     @media (max-width: 480px) { h1 { font-size: 30px; } }
     .byline { font-family: 'Lora', Georgia, serif; font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 40px; }
+    .page-dates { font-size: 12.5px; color: var(--muted); font-style: italic; margin: -32px 0 40px; }
     hr.divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
     p { font-size: 15px; color: var(--muted); margin-bottom: 18px; }
     p strong { color: var(--ink); font-weight: 600; }
@@ -84,7 +86,7 @@
     .related h3 { font-family: 'Anton', Impact, sans-serif; font-size: 14px; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 14px; font-weight: 400; }
     .related a { display: block; font-size: 14px; margin-bottom: 8px; }
     .takeaways { background: var(--white); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 4px; padding: 18px 22px 6px; margin: 0 0 32px; }
-    .takeaways h3 { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 1.5px; color: var(--green); margin: 0 0 8px; }
+    .takeaways h2 { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 1.5px; color: var(--green); margin: 0 0 8px; }
     .takeaways ul { margin-bottom: 12px; }
     .takeaways ul li { border: none; padding: 4px 0 4px 20px; font-size: 14.5px; }
     .takeaways ul li::before { top: 7px; }
@@ -135,6 +137,7 @@
     <div class="page-eyebrow"><span>Annotated Game</span></div>
     <h1>THE IMMORTAL GAME, ANNOTATED</h1>
     <p class="byline">By Venugopal Ramamoorthy — tournament chess player and <a href="/about/">creator of ChessDiary</a></p>
+    <p class="page-dates">Published <time datetime="2026-10-11">11 October 2026</time></p>
     <p class="game-meta"><strong>White:</strong> Adolf Anderssen &nbsp;·&nbsp; <strong>Black:</strong> Lionel Kieseritzky &nbsp;·&nbsp; London, 1851 &nbsp;·&nbsp; <strong>Result:</strong> 1&ndash;0, checkmate on move 23</p>
 
     <p>The Immortal Game is the most reprinted attacking game in chess. White gives up a bishop, both rooks and the queen, and then mates with the three minor pieces that remain. Almost every account of it is admiring. This page does something different: it runs a modern engine over every move, so you can see which parts of the legend hold up and which do not.</p>
@@ -297,6 +300,7 @@
   <footer>
     &copy; 2026 ChessDiary &nbsp;·&nbsp; <a href="/">chessdiary.app</a> &nbsp;·&nbsp;
     <a href="/guides/">All Guides</a> &nbsp;·&nbsp;
+    <a href="/tools/">Tools</a> &nbsp;·&nbsp;
     <a href="/about/">About</a> &nbsp;·&nbsp;
     <a href="/sample-analysis/">Sample Analysis</a> &nbsp;·&nbsp;
     <a href="/contact/">Contact</a> &nbsp;·&nbsp;

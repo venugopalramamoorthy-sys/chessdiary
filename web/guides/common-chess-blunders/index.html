@@ -18,7 +18,8 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"></noscript>
 
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8KWDLD0JLY"></script>
   <script>
@@ -54,6 +55,7 @@
     h1 { font-family: 'Anton', Impact, sans-serif; font-size: 40px; letter-spacing: 1px; line-height: 1.05; color: var(--ink); margin-bottom: 12px; }
     @media (max-width: 480px) { h1 { font-size: 30px; } }
     .byline { font-family: 'Lora', Georgia, serif; font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 40px; }
+    .page-dates { font-size: 12.5px; color: var(--muted); font-style: italic; margin: -32px 0 40px; }
     hr.divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
     p { font-size: 15px; color: var(--muted); margin-bottom: 18px; }
     p strong { color: var(--ink); font-weight: 600; }
@@ -94,10 +96,13 @@
     <div class="page-eyebrow"><span>Guide 02 · Tactics</span></div>
     <h1>THE MOST COMMON BLUNDER PATTERNS IN CLUB-LEVEL CHESS</h1>
     <p class="byline">By Venugopal Ramamoorthy — tournament chess player and <a href="/about/">creator of ChessDiary</a></p>
+    <p class="page-dates">Published <time datetime="2026-07-19">19 July 2026</time> · Updated <time datetime="2026-10-11">11 October 2026</time></p>
 
     <p>Run a hundred club games through an engine and a pattern emerges: most losses below expert level don't come from being outplayed strategically. They come from a small, repeating set of tactical oversights — the same handful of motifs, missed again and again, often in positions that looked calm a move before.</p>
 
     <p>Knowing these patterns by name doesn't just help you spot them in your opponent's position. It helps you check for them in your own before you move.</p>
+
+    <!-- TODO(venu): visual -- this guide has no diagram or image yet. Suggested: one diagram per motif (fork, back-rank mate, hanging piece, in-between move), ideally from your own games -- give the moves or FEN and run scripts/site/diagram.py. -->
 
     <hr class="divider">
 
@@ -155,6 +160,7 @@
   <footer>
     &copy; 2026 ChessDiary &nbsp;·&nbsp; <a href="/">chessdiary.app</a> &nbsp;·&nbsp;
     <a href="/guides/">All Guides</a> &nbsp;·&nbsp;
+    <a href="/tools/">Tools</a> &nbsp;·&nbsp;
     <a href="/about/">About</a> &nbsp;·&nbsp;
     <a href="/sample-analysis/">Sample Analysis</a> &nbsp;·&nbsp;
     <a href="/contact/">Contact</a> &nbsp;·&nbsp;

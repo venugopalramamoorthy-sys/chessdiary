@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Upload certificate exported for a Play upload-key reset (public, but local only)
+upload_certificate.pem
