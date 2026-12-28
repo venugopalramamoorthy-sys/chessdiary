@@ -1,0 +1,11 @@
+{
+  "name": "chessdiary-play-release",
+  "private": true,
+  "description": "Uploads the Android AAB to Google Play testing and promotes tested builds to production (see README.md)",
+  "scripts": {
+    "status": "node play.js status"
+  },
+  "dependencies": {
+    "google-auth-library": "^9.15.0"
+  }
+}
